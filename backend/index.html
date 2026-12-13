@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第八组 图书借阅管理系统</title>
+<style>
+:root{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#183044;background:#f1f5f8;font-size:14px}
+*{box-sizing:border-box}body{margin:0}aside{position:fixed;width:216px;inset:0 auto 0 0;background:#152c3a;color:white;padding:32px 22px}.brand{font-size:25px;font-weight:700;letter-spacing:1px}.brand small{display:block;font-size:11px;font-weight:400;letter-spacing:2px;color:#99b7c4;margin-top:10px}nav{margin-top:48px}nav button{width:100%;text-align:left;background:transparent;color:#b7cbd5;padding:14px 16px;border:0;border-radius:8px;margin-bottom:8px;font-size:15px;cursor:pointer}nav button.on{background:#255365;color:white}.aside-bottom{position:absolute;bottom:28px;left:24px;font-size:12px;color:#a1b9c4;line-height:2}main{margin-left:216px;padding:28px 40px 50px;max-width:1800px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}h1{font-size:26px;margin:8px 0}header p{color:#73899a;margin:0}.status{font-size:12px;background:#e3f2eb;color:#287d59;padding:9px 14px;border-radius:30px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px 0 24px}.card{padding:22px;background:white;border:1px solid #e4ebf0;border-radius:12px}.card span{color:#6c8191;font-size:13px}.card strong{display:block;font-size:34px;margin-top:12px;font-weight:600}.card.teal{background:#147b7b;color:white;border:none}.card.teal span{color:#ceece7}.panel{background:white;border:1px solid #e4ebf0;border-radius:12px;padding:24px;margin:18px 0}.panel h2{margin:0 0 20px;font-size:18px}.panel p{color:#6b8090;line-height:1.8}.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.row>label{flex:1;min-width:130px}label{font-size:12px;color:#6b8090;display:block}input,select{display:block;width:100%;height:40px;border:1px solid #d7e1e9;border-radius:6px;background:white;padding:0 12px;color:#183044;margin-top:7px}button.primary{background:#147b7b;color:white;border:0;border-radius:6px;padding:0 20px;height:40px;cursor:pointer}button.secondary{border:1px solid #b9d5d3;border-radius:6px;background:#eef7f5;color:#147b7b;padding:7px 12px;cursor:pointer}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{background:#f5f8fa;font-weight:500;color:#6b8090;text-align:left}td,th{padding:14px 12px;border-bottom:1px solid #eaf0f4;white-space:nowrap}td:first-child{color:#6b8090}section[hidden]{display:none}.badge{padding:5px 10px;border-radius:20px;font-size:12px;background:#e7f4ee;color:#2b805f}.badge.warn{background:#fff1d9;color:#a36c10}.message{padding:12px 18px;border-radius:7px;background:#e5f2ed;color:#287956;min-height:42px;margin:16px 0}.message.bad{background:#fdeeee;color:#a44242}.footer{font-size:12px;color:#8798a5;margin-top:26px;display:flex;justify-content:space-between}.note{font-size:12px;color:#8a9aa7}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:950px){aside{width:170px;padding:24px 14px}main{margin-left:170px;padding:20px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+</style>
+<aside><div class="brand">阅览 · LIBRARY<small>GROUP 08 DATABASE PROJECT</small></div><nav>
+<button class="on" data-tab="overview">总览与借还</button><button data-tab="books">图书管理</button><button data-tab="readers">读者管理</button><button data-tab="logs">操作日志</button></nav>
+<div class="aside-bottom">计241 · 第8组<br>openGauss / JDBC<br>图书借阅管理系统</div></aside>
+<main><header><div><p>图书借阅管理系统 / 管理工作台</p><h1 id="heading">总览与借还</h1></div><span class="status" id="connection">正在连接数据库</span></header>
+<div class="cards"><div class="card teal"><span>馆藏总册数</span><strong id="total">—</strong></div><div class="card"><span>当前可借</span><strong id="available">—</strong></div><div class="card"><span>在借册数</span><strong id="active">—</strong></div><div class="card"><span>逾期未归还</span><strong id="overdue">—</strong></div></div>
+<div id="message" class="message" role="status">等待读取实时数据</div>
+<section id="overview"><div class="panel"><h2>办理借阅</h2><form id="borrow-form" class="row"><label>选择读者<select name="reader_id" id="reader-select" required></select></label><label>选择图书<select name="book_id" id="book-select" required></select></label><button class="primary">确认借阅</button></form><p class="note">借期为14天。库存扣减、借阅记录和操作日志在同一事务中提交。</p></div>
+<div class="panel"><h2>借阅记录</h2><div class="table-wrap" id="loans-table"></div></div></section>
+<section id="books" hidden><div class="panel"><h2>新增图书</h2><form id="book-form" class="row"><label>ISBN<input name="isbn" maxlength="32" required></label><label>书名<input name="title" maxlength="160" required></label><label>作者<input name="author" maxlength="100" required></label><label>馆藏册数<input name="total_copies" type="number" min="0" max="100000" value="1" required></label><button class="primary">保存图书</button></form></div>
+<div class="panel"><h2>馆藏查询与库存维护</h2><form id="search-form" class="row"><label>按书名或ISBN查询<input name="q" id="query" placeholder="输入关键词"></label><button class="primary">查询</button></form><div class="table-wrap" id="books-table" style="margin-top:20px"></div></div>
+<div class="panel"><h2>修改馆藏册数</h2><form id="stock-form" class="row"><label>图书编号<input name="book_id" type="number" min="1" required></label><label>新的总册数<input name="total_copies" type="number" min="0" max="100000" required></label><button class="primary">更新库存</button></form><p class="note">总册数不得小于在借数量，可借数量由系统同步调整。</p></div></section>
+<section id="readers" hidden><div class="panel"><h2>新增读者</h2><form id="reader-form" class="row"><label>学号<input name="student_no" maxlength="24" required></label><label>姓名<input name="name" maxlength="80" required></label><label>联系电话<input name="phone" maxlength="32"></label><button class="primary">保存读者</button></form></div><div class="panel"><h2>读者列表</h2><div class="table-wrap" id="readers-table"></div></div></section>
+<section id="logs" hidden><div class="panel"><h2>最近50条借还操作</h2><div class="table-wrap" id="logs-table"></div></div><div class="panel"><h2>事务与数据约束</h2><p>借阅和归还使用JDBC事务及行锁。ISBN和学号唯一，库存始终满足 0 ≤ 可借册数 ≤ 总册数。系统拒绝无库存借阅、重复归还以及低于在借数量的库存修改。</p></div></section>
+<div class="footer"><span>陈颢一茗 · 鲍福祥 · 史林沣</span><span id="updated">数据尚未加载</span></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,form){
+ const options=form?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(form)}:{};
+ const response=await fetch('/api/'+path,options),data=await response.json();
+ if(!response.ok)throw Error(data.error||'操作失败');
+ return data;
+}
+function message(text,bad=false){$('message').textContent=text;$('message').className='message'+(bad?' bad':'');}
+function table(target,heads,rows,action){
+ const t=document.createElement('table'),thead=t.createTHead(),h=thead.insertRow();
+ heads.forEach(name=>{const th=document.createElement('th');th.textContent=name;h.appendChild(th);});
+ const b=t.createTBody();
+ for(const row of rows){const tr=b.insertRow();for(const val of row){const td=tr.insertCell();td.textContent=val==null?'—':String(val);}if(action)action(tr,row);}
+ if(!rows.length){const tr=b.insertRow(),td=tr.insertCell();td.colSpan=heads.length;td.textContent='暂无记录';}
+ $(target).replaceChildren(t);
+}
+function fill(id,rows,label){const s=$(id),old=s.value;s.replaceChildren();for(const r of rows){const op=document.createElement('option');op.value=r[0];op.textContent=label(r);s.appendChild(op);}if([...s.options].some(o=>o.value===old))s.value=old;}
+async function books(){
+ const b=await api('books?q='+encodeURIComponent($('query').value));
+ table('books-table',['编号','ISBN','书名','作者','馆藏总数','可借'],b.map(r=>[r.book_id,r.isbn,r.title,r.author,r.total_copies,r.available_copies]));
+}
+async function refresh(){
+ const [s,b,r,l,g]=await Promise.all(['summary','books','readers','loans','logs'].map(x=>api(x)));
+ const v=s[0];$('total').textContent=v.total_copies;$('available').textContent=v.available_copies;$('active').textContent=v.active_loans;$('overdue').textContent=v.overdue_loans;
+ fill('reader-select',r.map(x=>[x.reader_id,x.name,x.student_no]),x=>x[1]+' · '+x[2]);
+ fill('book-select',b.map(x=>[x.book_id,x.title,x.available_copies]),x=>x[1]+' · 可借 '+x[2]);
+ table('readers-table',['编号','学号','姓名','电话','登记时间'],r.map(x=>[x.reader_id,x.student_no,x.name,x.phone,x.created_at]));
+ table('loans-table',['借阅编号','书名','读者','借出时间','应还时间','状态','操作'],l.map(x=>[x.loan_id,x.title,x.name,x.borrowed_at,x.due_at,x.returned_at?'已归还':'借阅中',x.returned_at]),(tr,row)=>{
+  tr.cells[5].textContent='';const badge=document.createElement('span');badge.className='badge'+(row[6]?'':' warn');badge.textContent=row[5];tr.cells[5].appendChild(badge);
+  tr.cells[6].textContent='';
+  if(!row[6]){const btn=document.createElement('button');btn.className='secondary';btn.textContent='办理归还';btn.onclick=async()=>{btn.disabled=true;try{await api('return',{loan_id:row[0]});await refresh();message('归还成功，库存已恢复。');}catch(e){message(e.message,true);}finally{btn.disabled=false;}};tr.cells[6].appendChild(btn);}
+ });
+ table('logs-table',['日志编号','操作','借阅编号','时间','说明'],g.map(x=>[x.log_id,x.action==='BORROW'?'借出':'归还',x.loan_id,x.occurred_at,x.detail]));
+ await books();$('connection').textContent='openGauss 已连接';$('updated').textContent='更新于 '+new Date().toLocaleTimeString();
+}
+function submit(id,path,text){$(id).onsubmit=async e=>{e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;try{await api(path,new FormData(e.target));await refresh();message(text);}catch(err){message(err.message,true);}finally{btn.disabled=false;}};}
+submit('borrow-form','borrow','借阅成功，借阅记录与库存已同时提交。');submit('book-form','books','图书已保存。');submit('reader-form','readers','读者已保存。');submit('stock-form','book-stock','库存已更新。');
+$('search-form').onsubmit=async e=>{e.preventDefault();try{await books();}catch(err){message(err.message,true);}};
+document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>{document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===button));document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!==button.dataset.tab);$('heading').textContent=button.textContent;});
+refresh().then(()=>message('已加载数据库实时数据。')).catch(e=>{$('connection').textContent='连接异常';message(e.message,true);});
+</script>
+</html>
+
