@@ -1,5 +1,7 @@
 # 第8组图书借阅管理系统
 
+[直接打开在线演示](https://ethanch3n8.github.io/group8-library-opengauss/)
+
 公开演示与完整数据库项目采用相同界面，但运行方式不同。
 
 ## 在线演示（docs）
