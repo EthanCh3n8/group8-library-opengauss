@@ -1,0 +1,11 @@
+*.env
+.env*
+!*.env.example
+*.jar
+classes/
+*.log
+*.dmp
+*.bkp
+*.key
+*.pem
+__pycache__/
